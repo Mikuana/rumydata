@@ -98,11 +98,12 @@ class Field(_BaseSubject):
         :param data: an object which conforms to the `prepare` method of the
             class specified in the rule_type parameter
         :param cix: column index used for error reporting.
-        :param rule_type: a Rule class belonging to one of the submodules in the
-            rules module (e.g. rumydata.rules.cell.Rule). This controls the
-            types of rules that the provided data will be checked against.
-        :return: a list of any errors that were raised while checking the data.
+        :param rule_type: the rule class to check. By default, lists use column
+            rules and strings or (value, comparisons) tuples use cell rules.
+        :return: a cell or column error if validation fails, otherwise None.
         """
+        if rule_type is None:
+            rule_type = cr.Rule if isinstance(data, list) else clr.Rule
 
         # if data is nullable and value is empty, skip all checks
         empty = data[0] == "" if isinstance(data, tuple) else data == ""

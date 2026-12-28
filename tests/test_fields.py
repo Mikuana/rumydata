@@ -30,6 +30,23 @@ def test_has_rule(fo, rule):
     assert fo._has_rule_type(rule)
 
 
+def test_field_errors_default_to_cell_rules():
+    fld = field.Currency(6, 3)
+    decimals_error = rules.cell.NumericDecimals.rule_exception()
+
+    assert fld._list_errors("123.456") == [None]
+    assert not fld._has_error("123.456", decimals_error)
+    assert fld._has_error("12.3456", decimals_error)
+    assert not fld._has_error("12.3456", rules.cell.MaxDigit.rule_exception())
+
+
+def test_field_errors_default_to_column_rules_for_lists():
+    fld = field.Text(1, rules=[rules.column.Unique()], strip=True)
+
+    assert fld._list_errors(["1", "2"]) == [None]
+    assert fld._has_error(["1", " 1 "], rules.column.Unique.rule_exception())
+
+
 @pytest.mark.parametrize(
     "fo,columns",
     [
@@ -59,6 +76,7 @@ def test_digest(fo):
 def test_text_good(value, kwargs):
     fld = field.Text(**kwargs)
     assert not fld.check_cell(value)
+    assert fld._list_errors(value) == [None]
     assert not file_cell_harness(value, fld)
 
 
@@ -300,6 +318,7 @@ def test_column_compare_rule_good():
     value = ("1", {"x": "0"})
     x = field.Field(rules=[rules.cell.GreaterThanColumn("x")])
     assert not x.check_cell(value)
+    assert not x._has_error(value, rules.cell.GreaterThanColumn.rule_exception())
 
 
 def test_column_compare_rule_good_files():
@@ -310,7 +329,7 @@ def test_column_compare_rule_good_files():
 
 def test_column_compare_rule_bad():
     x = field.Field(rules=[rules.cell.GreaterThanColumn("x")])
-    assert x._has_error("1", compare={"x": "1"}, error=rules.cell.GreaterThanColumn.rule_exception())
+    assert x._has_error(("1", {"x": "1"}), rules.cell.GreaterThanColumn.rule_exception())
     with pytest.raises(AssertionError):
         file_row_harness(["1", "0"], {"x": field.Integer(1), "y": x})
 
