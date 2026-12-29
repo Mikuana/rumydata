@@ -320,3 +320,12 @@ def test_custom_message_override():
                                                                                                        rule_type=rules.cell.Rule)) > 2
     assert len(field.Text(1, custom_error_msg='CustomErrorMessage', all_errors=True)._list_errors('',
                                                                                                   rule_type=rules.cell.Rule)) > 2
+
+
+@pytest.mark.parametrize('field_type', [field.Integer, field.Number])
+def test_numeric_min_length(field_type):
+    fld = field_type(max_length=8, min_length=2)
+    assert fld.descriptors['Min Length'] == '2 digits'
+    assert fld.descriptors['Max Length'] == '8 digits'
+    assert fld._has_error('1', rules.cell.MinDigit.rule_exception())
+    assert not fld.check_cell('12')

@@ -314,7 +314,7 @@ class Integer(Field):
         self.rules.append(clr.MaxDigit(max_length))
 
         if min_length:
-            self.descriptors['Min Length'] = f'{str(max_length)} digits'
+            self.descriptors['Min Length'] = f'{str(min_length)} digits'
             self.rules.append(clr.MinDigit(min_length))
 
 
@@ -343,7 +343,7 @@ class Number(Field):
         self.rules.append(clr.MaxDigit(max_length))
 
         if min_length:
-            self.descriptors['Min Length'] = f'{str(max_length)} digits'
+            self.descriptors['Min Length'] = f'{str(min_length)} digits'
             self.rules.append(clr.MinDigit(min_length))
 
 
